@@ -1,88 +1,88 @@
-# Simple PDF RAG App
+# PDF Question Answering with RAG
 
-A Streamlit app for asking questions about a PDF. It uses OpenAI embeddings to find relevant passages and GPT-4o mini to generate answers.
+A small Streamlit app that lets you upload one PDF and ask questions about it. It retrieves relevant text with FAISS and asks an OpenAI chat model to answer from that context.
 
-## Features
+> Learning project: answers can be incomplete or wrong. Check important information against the original PDF.
 
-- Upload a PDF through a simple web interface.
-- Split PDF text into overlapping chunks.
-- Search relevant passages using a FAISS vector index.
-- Generate answers with GPT-4o mini.
+## What it does
 
-## Requirements
+- Accepts a PDF upload in the Streamlit interface.
+- Extracts text with PyPDF and splits it into 1,000-character chunks with 200-character overlap.
+- Creates embeddings with `text-embedding-3-small` and stores them in a FAISS index for the current session.
+- Retrieves relevant passages for each question and uses `gpt-4o-mini` to draft an answer.
+- Instructs the model to say when the answer is not in the provided context.
 
-- Python 3.10 or newer
-- An OpenAI API key
+## Built with
 
-## Setup
+Python · Streamlit · LangChain · OpenAI · FAISS · PyPDF
 
-Clone the repository and open a terminal in its directory:
+## Run locally
 
-```bash
-git clone <your-repository-url>
-cd <repository-directory>
-```
+You’ll need Python 3.10 or newer and an OpenAI API key.
 
-Create and activate a virtual environment:
+1. Clone the repository and enter the project folder:
 
-```bash
-python -m venv .venv
-```
+   ```bash
+   git clone https://github.com/Aryan24022007/RAG.git
+   cd RAG
+   ```
 
-**Windows PowerShell:**
+2. Create and activate a virtual environment:
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+   ```bash
+   python -m venv .venv
+   ```
 
-**macOS or Linux:**
+   Windows PowerShell:
 
-```bash
-source .venv/bin/activate
-```
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
 
-Install the dependencies listed in `requirements.txt`:
+   macOS or Linux:
 
-```bash
-pip install -r requirements.txt
-```
+   ```bash
+   source .venv/bin/activate
+   ```
 
-## Configure your API key
+3. Install dependencies:
 
-Create a `.env` file in the project directory:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-```
+4. Create a `.env` file in the project folder:
 
-Keep your API key private. Make sure `.env` is listed in `.gitignore` so it isn’t committed to GitHub.
+   ```env
+   OPENAI_API_KEY=your_api_key
+   ```
 
-## Run the app
+   Keep the key private. The repository’s `.gitignore` excludes `.env`.
 
-```bash
-streamlit run main.py
-```
+5. Start the app:
 
-Open the local URL printed by Streamlit in your browser.
-
-## Use the app
-
-1. Upload a PDF.
-2. Wait for the app to process and index it.
-3. Enter a question about the PDF.
-4. Read the answer displayed below the question box.
-
-The app processes one PDF per session. The vector index is held in Streamlit session state and isn’t saved between sessions.
+   ```bash
+   streamlit run main.py
+   ```
 
 ## How it works
 
-The app extracts text from the PDF and splits it into 1,000-character chunks with 200 characters of overlap. It creates embeddings using OpenAI’s `text-embedding-3-small` model and stores them in a FAISS vector index. When you ask a question, the app retrieves relevant chunks and uses `gpt-4o-mini` to generate an answer.
+```text
+PDF upload → text extraction → overlapping chunks → embeddings → FAISS retrieval
+                                                                   ↓
+Question → relevant passages → context-based prompt → answer
+```
 
-## Limitations
+The uploaded PDF is written to a temporary file while it is read, then removed. The vector index lives in Streamlit session state and is not saved between sessions. Uploading another PDF replaces the current index.
 
-- Requires an internet connection and a valid OpenAI API key.
-- Scanned PDFs may need OCR, which the app does not currently provide.
-- Answers can be incomplete or incorrect; check important details against the original PDF.
-- The app writes the uploaded PDF to `temp.pdf` while processing it.
+## Current limits
 
+- One PDF is active per session.
+- Scanned PDFs may need OCR; this app does not perform OCR.
+- The app needs an internet connection and an OpenAI API key.
+- The model may still produce an incorrect answer, even when prompted to use only retrieved context.
 
+## Project files
+
+- `main.py` — Streamlit interface and retrieval flow
+- `requirements.txt` — Python dependencies
